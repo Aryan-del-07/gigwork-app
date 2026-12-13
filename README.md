@@ -1,118 +1,74 @@
 # GigWork
 
-**A simple task manager for gig workers.** Plan upcoming work, keep deadlines visible, and prioritize each task from one clean, mobile-friendly dashboard.
+[![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![State Management](https://img.shields.io/badge/State-Riverpod-00A8E8)](https://riverpod.dev)
 
-GigWork is a Flutter application with Firebase Authentication and Cloud Firestore. Its interface is designed for quick task entry and at-a-glance tracking on Android and iOS.
+**GigWork** is a fast, mobile-first task manager built for gig workers. Plan upcoming jobs, keep deadlines visible, and prioritize daily work from a clean Material 3 dashboard on Android and iOS.
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack & Architecture](#tech-stack--architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Configure Firebase](#configure-firebase)
+  - [Install and Run](#install-and-run)
+- [Data Model & Storage](#data-model--storage)
+- [Development & Testing](#development--testing)
+- [Contributing & License](#contributing--license)
+
+---
 
 ## Features
 
-- **Email and password accounts** with sign-up, sign-in, sign-out, form validation, and helpful authentication errors.
-- **Task management** to create, view, edit, and delete tasks.
-- **Task details** including a title, optional description, due date, priority, and completion status.
-- **Completion tracking** with a one-tap complete/incomplete control.
-- **Filters and search** by priority and completion status, plus search across task titles and descriptions.
-- **Due-date ordering** from earliest to latest, with overdue, today, tomorrow, this-week, and later groupings.
-- **Responsive Material 3 interface** with onboarding, clear empty states, and priority indicators.
-- **Per-account cloud data**: each user's tasks are stored in their own Firestore collection.
+- **Email & Password Authentication:** Complete sign-up, sign-in, and sign-out flows with client-side form validation and clear authentication error handling.
+- **Full Task CRUD:** Create, view, edit, and delete tasks quickly from a mobile-friendly UI.
+- **Rich Task Fields:** Track `title`, optional `description`, `dueDate`, `priority`, and `isCompleted` status.
+- **One-Tap Completion:** Toggle tasks between complete and incomplete with a single tap.
+- **Search & Filtering:** Filter by priority or completion status, and search across task titles and descriptions.
+- **Smart Deadline Grouping:** Automatically sorts tasks chronologically and groups them into **Overdue**, **Today**, **Tomorrow**, **This Week**, and **Later**.
+- **Polished Material 3 UX:** Includes onboarding, clear empty states, and distinct priority indicators.
+- **Isolated Per-User Cloud Data:** Each user's tasks live in a dedicated subcollection scoped to their account ID.
 
-## Built with
+---
 
-| Area | Technology |
+## Tech Stack & Architecture
+
+| Layer / Area | Technology / Pattern |
 | --- | --- |
-| App and UI | Flutter, Material 3 |
-| State management | Riverpod |
-| Authentication | Firebase Authentication (email/password) |
-| Task storage | Cloud Firestore |
-| Architecture | Feature-based clean architecture |
+| **UI & Framework** | Flutter, Material 3 |
+| **State Management** | Riverpod |
+| **Authentication** | Firebase Authentication (Email/Password) |
+| **Database** | Cloud Firestore |
+| **Architecture** | Feature-based Clean Architecture (`data`, `domain`, `presentation`) |
 
-## Getting started
+GigWork separates Firebase data access from domain entities and UI widgets. Riverpod providers wire repository implementations into presentation state while keeping business logic decoupled from framework details.
 
-### Prerequisites
+---
 
-- Flutter SDK and the Dart SDK version required by [`pubspec.yaml`](pubspec.yaml)
-- A Firebase project with **Email/Password** sign-in enabled and **Cloud Firestore** created
-- An Android or iOS device/emulator (or another Firebase-configured Flutter target)
-
-### Configure Firebase
-
-This repository contains generated Firebase configuration for the project's current Firebase app. To connect GigWork to your own Firebase project:
-
-1. In the Firebase console, create a project and enable **Authentication → Sign-in method → Email/Password**.
-2. Create a **Cloud Firestore** database.
-3. Install and sign in to the [Firebase CLI](https://firebase.google.com/docs/cli), then install the [FlutterFire CLI](https://firebase.google.com/docs/flutter/setup).
-4. From the project root, run:
-
-   ```bash
-   flutterfire configure
-   ```
-
-   Select your Firebase project and the platforms you intend to run. This regenerates `lib/firebase_options.dart` and the platform-specific configuration files.
-
-5. In **Firestore → Rules**, deploy rules that restrict each account to its own tasks. For example:
-
-   ```text
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /users/{userId}/tasks/{taskId} {
-         allow read, write: if request.auth != null
-                            && request.auth.uid == userId;
-       }
-     }
-   }
-   ```
-
-   Review and adapt rules before production deployment. Do not use open rules that allow unauthenticated access.
-
-### Install and run
-
-```bash
-flutter pub get
-flutter run
-```
-
-## Task data
-
-Tasks are stored at:
-
-```text
-users/{userId}/tasks/{taskId}
-```
-
-Each Firestore document contains `id`, `title`, `description`, `dueDate`, `priority`, and `isCompleted`. The app queries the signed-in user's tasks and applies search, filters, and due-date sorting in the client.
-
-**Storage note:** task persistence is provided by Cloud Firestore. This project does not currently implement a separate local task database or promise offline task access.
-
-## Project structure
+## Project Structure
 
 ```text
 lib/
 ├── core/
-│   ├── error/          # Shared failure types
-│   ├── theme/          # App colors and Material theme
-│   └── utils/          # Form validators
+│   ├── error/                  # Shared failure types
+│   ├── theme/                  # App colors and Material 3 theme
+│   └── utils/                  # Form validators
 ├── features/
 │   ├── auth/
-│   │   ├── data/       # Firebase Auth data source and repository
-│   │   ├── domain/     # User entity and repository contract
-│   │   └── presentation/ # Riverpod providers and auth screens
+│   │   ├── data/               # Firebase Auth data source and repository
+│   │   ├── domain/             # User entity and repository contract
+│   │   └── presentation/       # Riverpod providers and auth screens
 │   └── tasks/
-│       ├── data/       # Firestore data source, model, and repository
-│       ├── domain/     # Task entity and repository contract
-│       └── presentation/ # Riverpod state, screens, and widgets
-├── firebase_options.dart
-└── main.dart           # Firebase initialization and app entry point
-```
-
-The feature layers keep Firebase data access separate from domain entities and the UI, while Riverpod providers connect repositories to presentation state.
-
-## Development
-
-Run the analyzer and automated tests from the project root:
-
-```bash
-flutter analyze
-flutter test
+│       ├── data/               # Firestore data source, model, and repository
+│       ├── domain/             # Task entity and repository contract
+│       └── presentation/       # Riverpod state, screens, and widgets
+├── firebase_options.dart       # Generated FlutterFire configuration
+└── main.dart                   # Firebase initialization and app entry point
 ```
 
 ## Screenshots
