@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "764726404829",
+    "project_id": "gigwork-de83b",
+    "storage_bucket": "gigwork-de83b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:764726404829:android:b72a7c83191e0b744bdd34",
+        "android_client_info": {
+          "package_name": "com.example.gig_work"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBiTuwWs8dQFz2MzetiljQIj07u7ll8MN4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
