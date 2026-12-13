@@ -1,76 +1,136 @@
 # GigWork
 
-[![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
-[![State Management](https://img.shields.io/badge/State-Riverpod-00A8E8)](https://riverpod.dev)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black)
+![Riverpod](https://img.shields.io/badge/State%20Management-Riverpod-00A8E8)
 
-**GigWork** is a fast, mobile-first task manager built for gig workers. Plan upcoming jobs, keep deadlines visible, and prioritize daily work from a clean Material 3 dashboard on Android and iOS.
+**GigWork is a mobile-first task management app designed for gig workers who need a reliable way to organize jobs, deadlines, and daily priorities.**
 
----
+The project demonstrates production-minded Flutter development: feature-based architecture, reactive state management, authenticated cloud data, form validation, and a focused Material 3 experience.
 
-## Table of Contents
+## Why this project
 
-- [Features](#features)
-- [Tech Stack & Architecture](#tech-stack--architecture)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Configure Firebase](#configure-firebase)
-  - [Install and Run](#install-and-run)
-- [Data Model & Storage](#data-model--storage)
-- [Development & Testing](#development--testing)
-- [Contributing & License](#contributing--license)
+Gig workers often manage multiple short-term jobs across different platforms. GigWork brings those commitments into one simple workflow:
 
----
+- Capture upcoming work quickly.
+- See what is overdue, due today, or coming next.
+- Prioritize tasks by urgency.
+- Keep personal task data isolated and synchronized through Firebase.
 
-## Features
+## Product highlights
 
-- **Email & Password Authentication:** Complete sign-up, sign-in, and sign-out flows with client-side form validation and clear authentication error handling.
-- **Full Task CRUD:** Create, view, edit, and delete tasks quickly from a mobile-friendly UI.
-- **Rich Task Fields:** Track `title`, optional `description`, `dueDate`, `priority`, and `isCompleted` status.
-- **One-Tap Completion:** Toggle tasks between complete and incomplete with a single tap.
-- **Search & Filtering:** Filter by priority or completion status, and search across task titles and descriptions.
-- **Smart Deadline Grouping:** Automatically sorts tasks chronologically and groups them into **Overdue**, **Today**, **Tomorrow**, **This Week**, and **Later**.
-- **Polished Material 3 UX:** Includes onboarding, clear empty states, and distinct priority indicators.
-- **Isolated Per-User Cloud Data:** Each user's tasks live in a dedicated subcollection scoped to their account ID.
+- **Authentication:** Email/password registration, login, logout, validation, and user-friendly error states.
+- **Task lifecycle:** Create, read, update, delete, and complete tasks.
+- **Useful task details:** Title, description, due date, priority, and completion status.
+- **Fast discovery:** Search task titles and descriptions, then filter by priority or completion status.
+- **Deadline awareness:** Tasks are sorted chronologically and grouped into Overdue, Today, Tomorrow, This Week, and Later.
+- **Focused UX:** Onboarding, empty states, Material 3 styling, responsive forms, and clear destructive-action confirmation.
+- **Secure data boundaries:** Each authenticated user's tasks are stored in a user-scoped Firestore collection.
 
----
+## Technical overview
 
-## Tech Stack & Architecture
-
-| Layer / Area | Technology / Pattern |
+| Area | Implementation |
 | --- | --- |
-| **UI & Framework** | Flutter, Material 3 |
-| **State Management** | Riverpod |
-| **Authentication** | Firebase Authentication (Email/Password) |
-| **Database** | Cloud Firestore |
-| **Architecture** | Feature-based Clean Architecture (`data`, `domain`, `presentation`) |
+| Framework | Flutter |
+| Language | Dart |
+| UI | Material 3 |
+| State management | Riverpod |
+| Authentication | Firebase Authentication |
+| Cloud database | Cloud Firestore |
+| Local preference | SharedPreferences |
+| Supporting packages | `intl`, `uuid`, `material_ui` |
+| Architecture | Feature-based Clean Architecture |
 
-GigWork separates Firebase data access from domain entities and UI widgets. Riverpod providers wire repository implementations into presentation state while keeping business logic decoupled from framework details.
+### Architecture
 
----
+The application separates responsibilities into three layers:
 
-## Project Structure
+```text
+Presentation  →  Domain  ←  Data
+```
+
+- **Presentation** contains screens, widgets, and Riverpod providers.
+- **Domain** contains framework-independent entities and repository contracts.
+- **Data** contains Firebase data sources, models, and repository implementations.
+- **Core** contains shared theme, validation, and failure abstractions.
+
+This structure keeps UI code focused on user experience while making data access and business rules easier to test and evolve.
+
+## Project structure
 
 ```text
 lib/
 ├── core/
 │   ├── error/                  # Shared failure types
-│   ├── theme/                  # App colors and Material 3 theme
-│   └── utils/                  # Form validators
+│   ├── theme/                  # Material 3 theme and app colors
+│   └── utils/                  # Shared validators
 ├── features/
 │   ├── auth/
 │   │   ├── data/               # Firebase Auth data source and repository
 │   │   ├── domain/             # User entity and repository contract
-│   │   └── presentation/       # Riverpod providers and auth screens
+│   │   └── presentation/       # Auth providers, screens, and widgets
 │   └── tasks/
 │       ├── data/               # Firestore data source, model, and repository
 │       ├── domain/             # Task entity and repository contract
-│       └── presentation/       # Riverpod state, screens, and widgets
-├── firebase_options.dart       # Generated FlutterFire configuration
+│       └── presentation/       # Task state, screens, and widgets
+├── firebase_options.dart       # FlutterFire platform configuration
 └── main.dart                   # Firebase initialization and app entry point
 ```
 
-## Screenshots
+## Getting started
 
-The app includes onboarding, sign-in, and task-list screens. Screenshot files were not present in the repository checkout, so no broken image links are included. Add the images under `docs/screenshots/` and link them here to display them on GitHub.
+### Prerequisites
+
+- Flutter SDK with Dart 3.14 or later
+- A configured Firebase project
+- Android Studio, Xcode, or a supported Flutter desktop/web toolchain
+
+### Run locally
+
+```bash
+git clone https://github.com/Aryan-del-07/gigwork-app.git
+cd gigwork-app
+flutter pub get
+flutter run
+```
+
+### Firebase configuration
+
+1. Create a Firebase project.
+2. Enable **Email/Password** authentication.
+3. Create a **Cloud Firestore** database.
+4. Configure the supported Flutter platforms with FlutterFire CLI:
+
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure
+   ```
+
+5. Apply Firestore security rules that allow users to access only their own task subcollection.
+
+> Do not commit service-account credentials or other private Firebase keys. The generated `firebase_options.dart` file contains client configuration, not administrative credentials.
+
+## Testing
+
+Run the automated test suite with:
+
+```bash
+flutter test
+```
+
+The test suite covers the onboarding-to-login flow and task filtering/sorting behavior.
+
+## Engineering focus
+
+This project showcases:
+
+- Building a complete authenticated mobile workflow from onboarding to cloud-backed task management.
+- Applying repository abstractions to keep Firebase-specific code out of the domain layer.
+- Modeling asynchronous loading, error, and data states with Riverpod.
+- Designing task filtering and date grouping around real user workflows.
+- Writing focused widget and provider tests for critical user behavior.
+
+## License
+
+This project is available for portfolio and educational purposes.
